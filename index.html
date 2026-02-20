@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>TA BUENO MI LLAVE! - Juego Gastronómico</title>
+  <style>
+    body {
+      font-family: "Comic Sans MS", system-ui, sans-serif;
+      background: linear-gradient(135deg, #ffeb3b, #ff9800);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .game-container {
+      background: #ffffffee;
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      max-width: 900px;
+      width: 95%;
+      padding: 20px 25px 30px;
+      text-align: center;
+      border: 4px solid #4caf50;
+    }
+
+    .main-title {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #d50000;
+      text-shadow: 3px 3px 0 #fff, 5px 5px 0 #000;
+      margin: 0;
+      padding: 0;
+    }
+
+    .byline {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #1a237e;
+      margin-bottom: 15px;
+      text-shadow: 1px 1px 0 #fff;
+    }
+
+    .subtitle {
+      font-size: 1rem;
+      color: #555;
+      margin-bottom: 15px;
+    }
+
+    .scoreboard {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 15px;
+      font-weight: bold;
+    }
+
+    .scoreboard span {
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    .correct-count {
+      background: #c8e6c9;
+      color: #1b5e20;
+    }
+
+    .incorrect-count {
+      background: #ffcdd2;
+      color: #b71c1c;
+    }
+
+    .points-count {
+      background: #bbdefb;
+      color: #0d47a1;
+    }
+
+    .question-card {
+      background: #fff8e1;
+      border-radius: 16px;
+      padding: 15px;
+      border: 2px solid #ffb300;
+      margin-bottom: 15px;
+    }
+
+    .dish-name {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #ff5722;
+      margin-bottom: 15px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .option-btn {
+      min-width: 150px;
+      padding: 12px 16px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #fff;
+      background: #03a9f4;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.2s;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      background: #0288d1;
+    }
+
+    .option-btn.correct {
+      background: #4caf50 !important;
+    }
+
+    .option-btn.incorrect {
+      background: #f44336 !important;
+    }
+
+    .feedback {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      min-height: 24px;
+    }
+
+    .feedback.correct {
+      color: #2e7d32;
+    }
+
+    .feedback.incorrect {
+      color: #c62828;
+    }
+
+    .next-btn, .restart-btn {
+      padding: 10px 18px;
+      border-radius: 20px;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      background: #8e24aa;
+      margin-top: 5px;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .next-btn:hover, .restart-btn:hover {
+      background: #6a1b9a;
+      transform: translateY(-1px);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .final-screen {
+      margin-top: 10px;
+      padding: 15px;
+      border-radius: 16px;
+      background: #e3f2fd;
+      border: 2px solid #2196f3;
+    }
+
+    .final-title {
+      font-size: 1.4rem;
+      color: #0d47a1;
+      margin-bottom: 8px;
+    }
+
+    .final-points {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #1b5e20;
+    }
+
+    .credit {
+      margin-top: 10px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #d50000;
+      text-shadow: 1px 1px 0 #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+
+    <h1 class="main-title">TA BUENO MI LLAVE!</h1>
+    <div class="byline">BY VANESSA BOHORQUEZ</div>
+
+    <p class="subtitle">
+      Adivina de qué región del Ecuador es cada plato típico.
+    </p>
+
+    <div class="scoreboard">
+      <span class="correct-count">✔ Correctas: <span id="correctCount">0</span></span>
+      <span class="incorrect-count">✖ Incorrectas: <span id="incorrectCount">0</span></span>
+      <span class="points-count">⭐ Puntos: <span id="pointsCount">0</span></span>
+    </div>
+
+    <div class="question-card">
+      <div class="dish-name" id="dishName">Plato: ...</div>
+      <div class="question-text">¿De qué región es?</div>
+
+      <div class="options">
+        <button class="option-btn" data-index="0"></button>
+        <button class="option-btn" data-index="1"></button>
+        <button class="option-btn" data-index="2"></button>
+        <button class="option-btn" data-index="3"></button>
+      </div>
+
+      <div id="feedback" class="feedback"></div>
+      <button id="nextBtn" class="next-btn hidden">Siguiente plato</button>
+    </div>
+
+    <div id="finalScreen" class="final-screen hidden">
+      <div class="final-title">🎉 ¡Juego terminado!</div>
+      <p>Respondiste <span id="finalCorrect">0</span> correctas y <span id="finalIncorrect">0</span> incorrectas.</p>
+      <p class="final-points">Tu premio: <span id="finalPoints">0</span> puntos ⭐</p>
+
+      <div class="credit">Hecho con sabor ecuatoriano por Vanessa Bohorquez 🇪🇨</div>
+
+      <button id="restartBtn" class="restart-btn">Jugar otra vez</button>
+    </div>
+  </div>
+
+  <!-- SONIDOS -->
+  <audio id="soundCorrect" src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg"></audio>
+  <audio id="soundIncorrect" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"></audio>
+
+  <script>
+    const questions = [
+      { dish: "Ceviche", correctRegion: "Costa", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Locro de papa", correctRegion: "Sierra", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Maito de pescado", correctRegion: "Amazonía", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Langosta espinosa", correctRegion: "Galápagos", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Encebollado", correctRegion: "Costa", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Cuy asado", correctRegion: "Sierra", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Chontacuros asados", correctRegion: "Amazonía", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] },
+      { dish: "Ceviche de canchalagua", correctRegion: "Galápagos", options: ["Costa", "Sierra", "Amazonía", "Galápagos"] }
+    ];
+
+    let currentIndex = 0;
+    let correctCount = 0;
+    let incorrectCount = 0;
+    let points = 0;
+    let answered = false;
+
+    const dishName = document.getElementById("dishName");
+    const optionButtons = document.querySelectorAll(".option-btn");
+    const feedback = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const finalScreen = document.getElementById("finalScreen");
+    const correctCountSpan = document.getElementById("correctCount");
+    const incorrectCountSpan = document.getElementById("incorrectCount");
+    const pointsCountSpan = document.getElementById("pointsCount");
+    const finalCorrectSpan = document.getElementById("finalCorrect");
+    const finalIncorrectSpan = document.getElementById("finalIncorrect");
+    const finalPointsSpan = document.getElementById("finalPoints");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const soundCorrect = document.getElementById("soundCorrect");
+    const soundIncorrect = document.getElementById("soundIncorrect");
+
+    function loadQuestion() {
+      const q = questions[currentIndex];
+      dishName.textContent = "Plato: " + q.dish;
+      feedback.textContent = "";
+      feedback.className = "feedback";
+      answered = false;
+      nextBtn.classList.add("hidden");
+
+      optionButtons.forEach((btn, index) => {
+        btn.textContent = q.options[index];
+        btn.classList.remove("correct", "incorrect");
+        btn.disabled = false;
+      });
+    }
+
+    function handleAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+
+      const q = questions[currentIndex];
+      const selectedText = q.options[selectedIndex];
+      const correctIndex = q.options.indexOf(q.correctRegion);
+
+      optionButtons.forEach((btn, index) => {
+        btn.disabled = true;
+        if (index === correctIndex) btn.classList.add("correct");
+      });
+
+      if (selectedText === q.correctRegion) {
+        correctCount++;
+        points += 10;
+        soundCorrect.play();
+        feedback.textContent = "✔ ¡Correcto!";
+        feedback.classList.add("correct");
+      } else {
+        incorrectCount++;
+        points -= 3;
+        soundIncorrect.play();
+        feedback.textContent = "✖ Incorrecto. Era: " + q.correctRegion;
+        feedback.classList.add("incorrect");
+        optionButtons[selectedIndex].classList.add("incorrect");
+      }
+
+      correctCountSpan.textContent = correctCount;
+      incorrectCountSpan.textContent = incorrectCount;
+      pointsCountSpan.textContent = points;
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    function showFinalScreen() {
+      finalCorrectSpan.textContent = correctCount;
+      finalIncorrectSpan.textContent = incorrectCount;
+      finalPointsSpan.textContent = points;
+      finalScreen.classList.remove("hidden");
+    }
+
+    function resetGame() {
+      currentIndex = 0;
+      correctCount = 0;
+      incorrectCount = 0;
+      points = 0;
+      correctCountSpan.textContent = "0";
+      incorrectCountSpan.textContent = "0";
+      pointsCountSpan.textContent = "0";
+      finalScreen.classList.add("hidden");
+      loadQuestion();
+    }
+
+    optionButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const index = parseInt(btn.getAttribute("data-index"), 10);
+        handleAnswer(index);
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        loadQuestion();
+      } else {
+        showFinalScreen();
+      }
+    });
+
+    restartBtn.addEventListener("click", resetGame);
+
+    loadQuestion();
+  </script>
+</body>
+</html>
